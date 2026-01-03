@@ -1,32 +1,120 @@
-body { font-family: sans-serif; padding: 20px; }
-#cardsContainer { display: flex; gap: 10px; flex-wrap: wrap; }
+/* Body y background */
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  width: 100vw;
+  background-color: #1c1c1c; /* fondo oscuro */
+  color: white;
+  overflow: hidden;
+}
+
+/* Header con título y turno */
+header {
+  text-align: center;
+  padding: 10px;
+  background-color: #111;
+}
+
+#gameTitle {
+  margin: 0;
+  font-size: 28px;
+}
+
+#status, #turnContainer {
+  font-size: 16px;
+  margin-top: 5px;
+}
+
+/* Contenedor principal */
+#gameArea {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 90px); /* restando header */
+}
+
+/* DESCARTE: centrado absoluto */
+#discardPile {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+#topCard img {
+  width: 100px;
+  height: 140px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px #000;
+}
+
+/* MANO DEL JUGADOR: abajo */
+#handContainer {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 90vw;
+  overflow-x: auto;
+  padding: 5px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 10px;
+}
+
+/* Contenedor de cartas */
+#cardsContainer {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Cartas */
 .card {
   width: 70px;
   height: 100px;
-  border: 2px solid #000;
   border-radius: 10px;
-  text-align: center;
-  line-height: 100px;
-  font-weight: bold;
+  flex-shrink: 0;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s, border 0.2s;
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
-  color: white;
 }
-.card:hover { transform: scale(1.1); box-shadow: 0 0 10px #000; }
-.card.invalid { opacity: 0.3; cursor: not-allowed; }
-#topCard {
-  width: 70px; height: 100px; border: 3px solid #000; border-radius: 10px;
-  text-align: center; line-height: 100px; font-weight: bold; color: white;
-  margin-bottom: 10px;
+
+.card.invalid {
+  opacity: 0.3;
+  cursor: not-allowed;
 }
-.red { background-color: #d32f2f; }
-.blue { background-color: #1976d2; }
-.green { background-color: #388e3c; }
-.yellow { background-color: #fbc02d; color: black; }
-.wild { background-color: black; }
+
+.card.playable {
+  border: 3px solid #0f0; /* borde verde para jugables */
+}
+
+.card:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 15px #fff;
+}
+
+/* Botón robar carta */
 #drawBtn {
-  padding: 10px 20px; font-size: 16px; margin-top: 10px;
-  border-radius: 5px; cursor: pointer; transition: background 0.2s;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  font-size: 24px;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  background-color: yellow;
+  transition: transform 0.2s, background 0.2s;
+  flex-shrink: 0;
 }
-#drawBtn:disabled { cursor: not-allowed; background-color: #ccc; }
-#hand.active { border: 2px solid green; padding: 10px; border-radius: 10px; }
+
+#drawBtn:hover {
+  transform: scale(1.2);
+}
+
+#drawBtn:disabled {
+  cursor: not-allowed;
+  background-color: #555;
+}

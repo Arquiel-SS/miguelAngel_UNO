@@ -1,34 +1,32 @@
-// game.js - Lógica del juego UNO
+// game.js - lógica del juego UNO
 
 function createGameState(numPlayers) {
   return {
-    players: [],       // Cada jugador: { id, hand }
-    deck: [],          // Mazo restante
-    discardPile: [],   // Pila de cartas jugadas
-    currentTurn: 0,    // Turno actual (playerId)
-    direction: 1,      // Dirección del juego (1 normal, -1 reverse)
+    players: [],
+    deck: [],
+    discardPile: [],
+    currentTurn: 0,
+    direction: 1,
     started: false,
-    lastAction: null   // Última acción para log
+    lastAction: null
   };
 }
 
-// Validación de jugada
 function isValidPlay(card, topCard) {
+  const activeColor = topCard.activeColor || topCard.color;
+
   if (card.color === 'wild') return true;
-  if (card.color === topCard.color) return true;
+  if (card.color === activeColor) return true;
   if (card.type === topCard.type && card.type !== 'number') return true;
   if (card.type === 'number' && topCard.type === 'number' && card.value === topCard.value) return true;
   return false;
 }
 
-// Pasar turno
 function nextTurn(gameState) {
   const numPlayers = gameState.players.length;
-  gameState.currentTurn =
-    (gameState.currentTurn + gameState.direction + numPlayers) % numPlayers;
+  gameState.currentTurn = (gameState.currentTurn + gameState.direction + numPlayers) % numPlayers;
 }
 
-// Aplicar efecto de carta especial
 function applyCardEffect(card, gameState) {
   switch (card.type) {
     case 'skip':
@@ -42,24 +40,16 @@ function applyCardEffect(card, gameState) {
       const nextPlayer = gameState.players[gameState.currentTurn];
       nextPlayer.hand.push(gameState.deck.pop(), gameState.deck.pop());
       break;
-    case 'wild':
     case 'wild_draw4':
-      // Elegir color aleatorio
-      card.chosenColor = ['red', 'green', 'blue', 'yellow'][
-        Math.floor(Math.random() * 4)
-      ];
-      if (card.type === 'wild_draw4') {
-        nextTurn(gameState);
-        const p = gameState.players[gameState.currentTurn];
-        for (let i = 0; i < 4; i++) p.hand.push(gameState.deck.pop());
-      }
+      nextTurn(gameState);
+      const p = gameState.players[gameState.currentTurn];
+      for (let i = 0; i < 4; i++) p.hand.push(gameState.deck.pop());
       break;
   }
   nextTurn(gameState);
 }
 
-// Jugar carta
-function playCard(playerId, cardId, gameState) {
+function playCard(playerId, cardId, gameState, chosenColor = null) {
   const player = gameState.players[playerId];
   if (gameState.currentTurn !== playerId) return { error: 'No es tu turno' };
 
@@ -71,16 +61,23 @@ function playCard(playerId, cardId, gameState) {
 
   if (!isValidPlay(card, topCard)) return { error: 'Carta no válida' };
 
+  // Sacar carta de la mano y poner en descarte
   player.hand.splice(cardIndex, 1);
+  
+  // FIX: si es +4, asignar el color elegido como activeColor
+  if (card.type === 'wild_draw4') {
+    card.activeColor = chosenColor || 'red'; // si no viene, default rojo
+  } else {
+    card.activeColor = card.color;
+  }
+
   gameState.discardPile.push(card);
   gameState.lastAction = `Jugador ${playerId + 1} jugó ${card.color} ${card.type === 'number' ? card.value : card.type}`;
 
   applyCardEffect(card, gameState);
-
   return { success: true };
 }
 
-// Robar carta
 function drawCard(playerId, gameState) {
   const player = gameState.players[playerId];
   if (gameState.currentTurn !== playerId) return { error: 'No es tu turno' };

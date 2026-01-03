@@ -14,14 +14,12 @@ gameState.players = hands.map((hand, idx) => ({ id: idx, hand }));
 gameState.discardPile.push(drawInitialCard(gameState.deck));
 gameState.started = true;
 
-// Broadcast del estado a todos
 function broadcastGameState() {
   clients.forEach(client => {
     client.send(JSON.stringify({ type: 'game_state', state: gameState }));
   });
 }
 
-// Manejar eventos de cliente
 function handleClientMessage(ws, msg) {
   const playerId = ws.playerId;
 
@@ -40,7 +38,6 @@ function handleClientMessage(ws, msg) {
   }
 }
 
-// Conexión de cliente
 wss.on('connection', (ws) => {
   const playerId = nextPlayerId++;
   ws.playerId = playerId;

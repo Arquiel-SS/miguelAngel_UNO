@@ -2,30 +2,28 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>UNO - Cliente</title>
+  <title>UNO Online</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>UNO Online</h1>
+  <header>
+    <h1 id="gameTitle">UNO ONLINE</h1>
+    <div id="status">Conectando...</div>
+    <div id="turnContainer">Turno actual: <span id="currentTurn"></span></div>
+  </header>
 
-  <div id="status">Conectando...</div>
+  <!-- Contenedor del juego -->
+  <div id="gameArea">
+    <!-- Descarte en el centro -->
+    <div id="discardPile">
+      <div id="topCard"></div>
+    </div>
 
-  <h2>Turno actual: <span id="currentTurn"></span></h2>
-
-  <div id="discardPile">
-    <h3>Descarte</h3>
-    <div id="topCard"></div>
-  </div>
-
-  <div id="hand">
-    <h3>Tu mano</h3>
-    <div id="cardsContainer"></div>
-    <button id="drawBtn">Robar carta</button>
-  </div>
-
-  <div id="log">
-    <h3>Acciones:</h3>
-    <ul id="logList"></ul>
+    <!-- Mano del jugador abajo -->
+    <div id="handContainer">
+      <div id="cardsContainer"></div>
+      <button id="drawBtn">+</button>
+    </div>
   </div>
 
   <script src="main.js"></script>
