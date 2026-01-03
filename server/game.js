@@ -98,4 +98,11 @@ function drawCard(playerId, gameState) {
 }
 
 
-module.exports = { createGameState };
+module.exports = { 
+    createGameState,
+    playCard,
+    drawCard,
+    nextTurn,
+    isValidPlay,
+    applyCardEffect
+ };
