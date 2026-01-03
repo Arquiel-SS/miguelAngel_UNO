@@ -1,0 +1,16 @@
+body {
+  font-family: sans-serif;
+  padding: 20px;
+}
+
+#status {
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+#log {
+  background: #eee;
+  padding: 10px;
+  height: 200px;
+  overflow-y: auto;
+}
