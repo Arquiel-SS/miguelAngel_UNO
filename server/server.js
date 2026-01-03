@@ -1,47 +1,71 @@
+// server.js - Orquestador + WebSocket
 const WebSocket = require('ws');
 const {
   createUnoDeck,
   shuffleDeck,
-  dealCards
+  dealCards,
+  drawInitialCard
 } = require('./deck');
-const { createGameState } = require('./game');
 
-let gameState = createGameState(2);
+const { createGameState, playCard, drawCard } = require('./game');
 
-// Inicialización
-gameState.deck = shuffleDeck(createUnoDeck());
-
-const hands = dealCards(gameState.deck, 2);
-gameState.players = hands.map((hand, index) => ({
-  id: index,
-  hand
-}));
-
-gameState.discardPile.push(gameState.deck.pop());
-gameState.started = true;
-
-// Creamos el servidor WebSocket en el puerto 8080
 const wss = new WebSocket.Server({ port: 8080 });
 
-console.log('Servidor WebSocket escuchando en ws://localhost:8080');
+let clients = [];
+let nextPlayerId = 0;
 
-// Evento: un cliente se conecta
+// Inicializar juego para 2 jugadores
+const NUM_PLAYERS = 2;
+let gameState = createGameState(NUM_PLAYERS);
+gameState.deck = shuffleDeck(createUnoDeck());
+const hands = dealCards(gameState.deck, NUM_PLAYERS);
+gameState.players = hands.map((hand, idx) => ({ id: idx, hand }));
+gameState.discardPile.push(drawInitialCard(gameState.deck));
+gameState.started = true;
+
+// Broadcast de estado
+function broadcastGameState() {
+  clients.forEach(client => {
+    client.send(JSON.stringify({ type: 'game_state', state: gameState }));
+  });
+}
+
+// Manejar mensajes de cliente
+function handleClientMessage(ws, msg) {
+  const playerId = ws.playerId;
+
+  switch (msg.type) {
+    case 'play_card':
+      const result = playCard(playerId, msg.cardId, gameState);
+      if (result.error) ws.send(JSON.stringify({ type: 'error', message: result.error }));
+      broadcastGameState();
+      break;
+
+    case 'draw_card':
+      const drawResult = drawCard(playerId, gameState);
+      if (drawResult.error) ws.send(JSON.stringify({ type: 'error', message: drawResult.error }));
+      broadcastGameState();
+      break;
+  }
+}
+
+// Conexión de cliente
 wss.on('connection', (ws) => {
-  console.log('🟢 Cliente conectado');
+  const playerId = nextPlayerId++;
+  ws.playerId = playerId;
+  clients.push(ws);
 
-  // Enviamos un mensaje al cliente
-  ws.send(JSON.stringify({
-    type: 'welcome',
-    message: 'Bienvenido al servidor WebSocket'
-  }));
+  ws.send(JSON.stringify({ type: 'welcome', playerId }));
+  broadcastGameState();
 
-  // Evento: el servidor recibe un mensaje de este cliente
-  ws.on('message', (data) => {
-    console.log('📩 Mensaje recibido:', data.toString());
+  ws.on('message', (message) => {
+    const msg = JSON.parse(message);
+    handleClientMessage(ws, msg);
   });
 
-  // Evento: el cliente se desconecta
   ws.on('close', () => {
-    console.log('🔴 Cliente desconectado');
+    clients = clients.filter(c => c !== ws);
   });
 });
+
+console.log('Servidor WebSocket UNO escuchando en ws://localhost:8080');

@@ -3,14 +3,36 @@ body {
   padding: 20px;
 }
 
-#status {
-  margin-bottom: 10px;
-  font-weight: bold;
+#cardsContainer {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-#log {
-  background: #eee;
-  padding: 10px;
-  height: 200px;
-  overflow-y: auto;
+.card {
+  width: 60px;
+  height: 90px;
+  border: 1px solid #000;
+  border-radius: 5px;
+  text-align: center;
+  line-height: 90px;
+  cursor: pointer;
+  background: white;
+}
+
+#topCard {
+  width: 60px;
+  height: 90px;
+  border: 2px solid red;
+  border-radius: 5px;
+  text-align: center;
+  line-height: 90px;
+  margin-bottom: 10px;
+}
+
+.card {
+  transition: transform 0.2s;
+}
+.card:hover {
+  transform: scale(1.1);
 }

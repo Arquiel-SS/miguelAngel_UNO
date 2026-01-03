@@ -2,18 +2,26 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Cliente WebSocket</title>
+  <title>UNO - Cliente</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <h1>UNO Online</h1>
 
-  <h1>Cliente WebSocket</h1>
+  <div id="status">Conectando...</div>
 
-  <div id="status">Desconectado</div>
+  <h2>Turno actual: <span id="currentTurn"></span></h2>
 
-  <button id="sendBtn">Enviar mensaje</button>
+  <div id="discardPile">
+    <h3>Descarte</h3>
+    <div id="topCard"></div>
+  </div>
 
-  <pre id="log"></pre>
+  <div id="hand">
+    <h3>Tu mano</h3>
+    <div id="cardsContainer"></div>
+    <button id="drawBtn">Robar carta</button>
+  </div>
 
   <script src="main.js"></script>
 </body>
