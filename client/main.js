@@ -12,17 +12,14 @@ ws.onopen = () => { statusDiv.textContent = '🟢 Conectado al servidor'; }
 
 ws.onmessage = (event) => {
   const msg = JSON.parse(event.data);
-
   switch(msg.type) {
     case 'welcome':
       playerId = msg.playerId;
       break;
-
     case 'game_state':
       gameState = msg.state;
       renderGame();
       break;
-
     case 'error':
       alert(msg.message);
       break;
@@ -32,52 +29,56 @@ ws.onmessage = (event) => {
 function isCardPlayable(card, topCard) {
   if (card.color === 'wild') return true;
   if (card.color === topCard.color) return true;
-  if (card.type === topCard.type) return true;
-  if (card.type === 'number' && card.value === topCard.value) return true;
+  if (card.type === topCard.type && card.type !== 'number') return true;
+  if (card.type === 'number' && topCard.type === 'number' && card.value === topCard.value) return true;
   return false;
+}
+
+function addLog(message) {
+  const logList = document.getElementById('logList');
+  const li = document.createElement('li');
+  li.textContent = message;
+  logList.appendChild(li);
+  logList.scrollTop = logList.scrollHeight;
 }
 
 function renderGame() {
   if (!gameState) return;
   const player = gameState.players[playerId];
   const top = gameState.discardPile.at(-1);
-
-  // Indicar turno
   const isMyTurn = gameState.currentTurn === playerId;
+
   currentTurnSpan.textContent = isMyTurn ? "¡Es tu turno!" : `Turno de jugador ${gameState.currentTurn + 1}`;
   currentTurnSpan.style.color = isMyTurn ? "green" : "red";
+
   drawBtn.disabled = !isMyTurn;
   drawBtn.style.background = isMyTurn ? "yellow" : "#ccc";
 
-  // Carta superior
-  topCardDiv.textContent = `${top.color} ${top.type === 'number' ? top.value : top.type}`;
+  document.getElementById('hand').classList.toggle('active', isMyTurn);
 
-  // Renderizar mano
+  topCardDiv.textContent = top.type === 'number' ? top.value : top.type;
+  topCardDiv.className = `card ${top.color}`;
+
   cardsContainer.innerHTML = '';
   player.hand.forEach(card => {
     const div = document.createElement('div');
-    div.className = 'card';
-    div.textContent = `${card.color} ${card.type === 'number' ? card.value : card.type}`;
+    div.className = `card ${card.color}`;
+    div.textContent = card.type === 'number' ? card.value : card.type;
 
-    // Validación visual
     const playable = isCardPlayable(card, top);
-
     if (playable && isMyTurn) {
-      div.style.borderColor = "green";
-      div.style.cursor = "pointer";
-      div.addEventListener('click', () => {
-        ws.send(JSON.stringify({ type: 'play_card', cardId: card.id }));
-      });
+      div.classList.remove('invalid');
+      div.addEventListener('click', () => ws.send(JSON.stringify({ type: 'play_card', cardId: card.id })));
     } else {
-      div.style.opacity = "0.4";
-      div.style.cursor = "not-allowed";
+      div.classList.add('invalid');
     }
 
     cardsContainer.appendChild(div);
   });
+
+  if (gameState.lastAction) addLog(gameState.lastAction);
 }
 
-// Botón robar carta
 drawBtn.addEventListener('click', () => {
   ws.send(JSON.stringify({ type: 'draw_card' }));
 });
